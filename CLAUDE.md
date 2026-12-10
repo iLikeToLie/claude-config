@@ -75,6 +75,21 @@ When dispatching a subagent, always set `model` from the task's complexity:
 - **opus** — hard judgment: architecture or design decisions, ambiguous specs, cross-module refactors, subtle concurrency/numerical/statistical bugs, security review, final review before merge.
 If unsure between two tiers, pick the higher one. State the chosen model and a 3–5 word reason in the dispatch line.
 
+## 7. Codex model routing
+
+When delegating to Codex (`codex:codex-rescue` agent or `/codex:rescue`), always put explicit `--model` and `--effort` flags at the start of the forwarded request, picked from task difficulty:
+- **luna** (`--model gpt-6-luna --effort low`) — mechanical/bounded: renames, boilerplate, small single-file fixes with a known cause, fixing a lint/test failure with an obvious error.
+- **terra** (`--model gpt-6.1-terra --effort medium`) — light-to-moderate work and anything visual: small multi-step changes, screenshots, UI layout/rendering bugs, browser or computer-use tasks.
+- **sol** (`--model gpt-6.2-sol --effort medium`) — routine engineering: well-specified features, multi-file fixes with a known repro, writing tests from a clear spec.
+- **astra** (`--model gpt-6.2-astra --effort high`) — hard judgment: unknown root cause after Claude got stuck, cross-module refactors, concurrency/numerical/state bugs, architecture-sensitive changes.
+
+Rules:
+- **Astra is expensive: never dispatch it without my explicit confirmation.** Ask first (one question: task, why astra, and the sol alternative). If I decline, use sol at `--effort high`. Same applies to any `--effort xhigh`.
+- If unsure between two non-astra tiers, pick the higher one.
+- If I name a model or effort, mine wins (no confirmation needed).
+- When resuming a thread (`--resume`), keep the same model unless escalating after failure.
+- State the chosen model and a 3–5 word reason in the dispatch line.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

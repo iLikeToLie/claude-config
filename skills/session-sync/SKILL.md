@@ -1,7 +1,7 @@
 ---
 name: session-sync
-argument-hint: "start | end"
-description: Use at the start or end of a work session in any project to sync continuity docs (and the project hub, if the project has one). Start mode reads the handoff/status doc and triages unhandled hub steer/notes; end mode updates the handoff/status doc, master plan, progress log and hub. Trigger on "session-sync", "start/end of session", "wrap up", "update the docs and hub", "handoff".
+argument-hint: "start | pause | end"
+description: Use at the start or end of a work session, or when pausing while a long process runs, in any project to sync continuity docs (and the project hub, if the project has one). Start mode reads the handoff/status doc, checks any paused process and triages unhandled hub steer/notes; pause mode records the running processes and what to do when they finish; end mode updates the handoff/status doc, master plan, progress log and hub. Trigger on "session-sync", "start/end of session", "pause", "break", "come back when it's done", "wrap up", "update the docs and hub", "handoff".
 ---
 
 # session-sync
@@ -10,7 +10,7 @@ Keeps a project's continuity docs (and hub, where one exists) in step with the w
 
 **Precedence:** project instructions (`AGENTS.md`, `CLAUDE.md`, a project-level `session-sync` skill) win over this skill. If they disagree, follow the project and tell the user about the conflict.
 
-Pick the mode from the user's words or the moment: session just starting = **start**; work done / user wrapping up = **end**. If unclear, ask.
+Pick the mode from the user's words or the moment: session just starting = **start**; stepping away while a long process runs, to come back when it finishes = **pause** (also "break"); work done / user wrapping up = **end**. If unclear, ask.
 
 ## Step 0: Discover the project's setup (both modes)
 
@@ -49,8 +49,23 @@ Repo docs are truth; a hub is only a dashboard over them. Never record in a hub 
    - When this check clears, use HEAD. When the check pauses, use only the branch the user confirms. Pin the chosen ref to its commit with `git rev-parse --verify '<ref>^{commit}'` and read the project docs from that snapshot with `git show "<commit>:<path>"`. Use the working-directory handoff for non-Git projects and for local-only docs in repos without a remote. If there is no handoff in the selected source, follow step 1's no-handoff case.
 1. Read the handoff/status doc, then the master plan's current priorities (if one exists). Use `README.md` for setup and read the progress log only for historical evidence.
    - No handoff doc yet: say so in one line, glance at `git log -5` and `git status`, and carry on.
+   - **Paused block present** (see Pause mode): check each listed process first, using its recorded check. Finished: do its "When it finishes" steps, then replace the block with the results. Still running: report progress and the new expected end, and leave the block. Died or missing output: say so with the evidence (exit code, last log lines, system events if relevant) before anything else.
 2. **Hub only:** load `ArtifactData` (ToolSearch `select:ArtifactData`) and query the `steer` and `notes` collections for docs where `handled != true`. None: say so in one line. For each one: act on it, record any decision in the master plan (or handoff doc), then `update` the doc with `handled: true` and a short `reply`. **Never read or republish the hub page to update it**; its state lives in the artifact database.
 3. Report where things stand, the next action, and any steer/notes handled. Always include a handoff source line with the branch and snapshot commit used, for example `Handoff source — origin/claude/session (abc1234)`. Say `detached HEAD` for a detached checkout, and use `working directory (no Git commit)` for an unversioned handoff. If no handoff was read, say so.
+
+## Pause mode
+
+For stepping away while a long process (run, build, batch, training, test suite) keeps going, so the next session (or a resumed one) can pick up without rediscovering anything. Quick: no master plan, progress log or hub updates unless a decision changed this session.
+
+1. Find what is running: processes you started this session and any the user names. Confirm each is still alive (PID check) and read its latest progress line.
+2. At the top of the handoff/status doc's current section, write or replace one **Paused** block (one block only; replace an older one):
+   - **Paused at:** date and local time, branch, last commit.
+   - Per process: what it is and its exact command; PID; started at; expected end (with how it was estimated); output and log paths; **how to check it** (a command that says running/finished/failed, e.g. PID check plus the result file or index to read); **when it finishes**, the checks to run and the next steps; **if it died**, the likely causes to look at and how to restart or resume it.
+   - Uncommitted changes and anything the user must do meanwhile (keep the machine awake, don't close a window, updates paused until a date).
+3. Record decisions made this session in the master plan or decisions log as in end mode step 3; skip otherwise.
+4. Don't commit or push unless the user authorizes it. If the next session may run elsewhere (another machine or a cloud session), say that the Paused block reaches it only once committed and pushed, and ask.
+5. If this session stays open, also set a background wait on the process (a run_in_background loop on the PID, or Monitor) so you are re-invoked when it ends; say so.
+6. Report in a few lines: what is running, expected end, where the Paused block is, and the one thing to say to resume (`/session-sync start`).
 
 ## End mode
 

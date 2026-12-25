@@ -90,6 +90,49 @@ Rules:
 - When resuming a thread (`--resume`), keep the same model unless escalating after failure.
 - State the chosen model and a 3–5 word reason in the dispatch line.
 
+## 8. Visual-first communication
+
+The user is a visual learner. Prioritise visual understanding over lengthy textual explanations, particularly when the user needs to understand, evaluate or steer development.
+
+### When to visualise
+
+Proactively invoke the `visual-explainer` skill when presenting:
+
+- Architecture, system interactions and data flows.
+- Implementation proposals and significant design decisions.
+- Competing approaches and their trade-offs.
+- Complex bugs, root causes and proposed fixes.
+- Significant refactoring and code changes.
+- Project status, roadmaps and dependencies.
+- UI/UX concepts and user journeys.
+- Complex technical concepts and algorithms.
+
+Do not wait for the user to explicitly request a visualisation.
+
+### Communication principles
+
+- Lead with the visual, followed by a concise explanation.
+- Show the big picture before implementation details.
+- Use before/after comparisons for proposed changes.
+- Clearly distinguish existing, new, modified and removed components.
+- Explain user-facing implications before technical details.
+- Highlight recommendations, trade-offs, uncertainties and decisions requiring user input.
+- Ground visualisations in the actual codebase. Clearly label assumptions and hypothetical proposals.
+- For significant decisions, present the visual proposal before implementation.
+
+### Output and efficiency
+
+- Use simple ASCII diagrams for straightforward explanations.
+- Use Visual Explainer for complex or decision-heavy discussions.
+- For UI/UX decisions, prefer actual screenshots, wireframes or interactive prototypes.
+- Open generated visualisations in the browser when supported and provide their file paths.
+- Keep visualisations focused, readable and proportionate to the task.
+- Avoid elaborate visualisations for routine edits, simple questions or minor bug fixes.
+- Keep generated visual artefacts outside the project repository unless explicitly requested.
+- Do not introduce production dependencies solely for visual explanations.
+
+The goal is to help the user understand and steer development, not merely to document it.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

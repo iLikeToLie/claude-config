@@ -94,3 +94,11 @@ Rules:
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
+# Compact instructions
+
+When compacting, always keep:
+- The current goal and the next step
+- Any running shell command: what it does, where its output goes, and what to do when it passes or fails
+- Files changed so far and why
+- Decisions made, and approaches that already failed
+- Commands used to test or build
